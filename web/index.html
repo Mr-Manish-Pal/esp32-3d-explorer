@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ESP32 Explorer · DevKit V1</title>
+<!-- ======================================================================
+     ESP32 EXPLORER  -  index.html   (sirf page ka dhancha / skeleton)
+     Ye page ESP32 ki flash (LittleFS) se serve hota hai. Koi internet / CDN nahi.
+
+     FILES (web/ folder)
+       css/style.css      -> colours, fonts, layout                (look badalna ho to yahan)
+       js/data.js         -> saara text/info: parts, pins, SoC     (content badalna ho to yahan)
+       js/board3d.js      -> 3D model + camera + drag & drop       (model badalna ho to yahan)
+       js/ui.js           -> tabs, panels, tour, live tab          (buttons / behaviour)
+       vendor/            -> three.js + fonts (offline copy)
+
+     Left / right panel ka content JavaScript (ui.js) banata hai.
+     Icons: <i data-ic="naam"> likho, ui.js usme SVG daal deta hai (ICONS list ui.js me).
+     ====================================================================== -->
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="tab-board">
+<div id="app">
+
+  <!-- ============ TOP BAR ============ -->
+  <header id="top">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M16 2.5 27.5 9v14L16 29.5 4.5 23V9z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 9.5v13M10.4 12.7 16 16l5.6-3.3M10.4 19.3 16 16l5.6 3.3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      <b>ESP32 Explorer</b><span>DevKit V1</span>
+    </div>
+
+    <nav id="tabs" role="tablist" aria-label="Views">
+      <button data-tab="board" role="tab" class="on">Board</button>
+      <button data-tab="pinout" role="tab">Pinout</button>
+      <button data-tab="soc" role="tab">Architecture</button>
+      <button data-tab="live" role="tab">Live</button>
+    </nav>
+
+    <div class="actions">
+      <button id="btnTour" class="btn primary" title="Guided tour (T)"><i data-ic="play"></i><span>Start tour</span></button>
+      <div class="menu">
+        <button id="btnView" class="btn icon" title="View options" aria-haspopup="true" aria-expanded="false"><i data-ic="sliders"></i></button>
+        <div id="viewMenu" hidden>
+          <div class="mrow"><span>Text size</span>
+            <div class="seg"><button id="fsDown" title="Smaller text (−)">A−</button><button id="fsUp" title="Bigger text (+) for the projector">A+</button></div>
+          </div>
+          <button class="mrow act" id="btnPanels"><span><i data-ic="panels"></i>Hide side panels</span><kbd>H</kbd></button>
+          <button class="mrow act" id="btnFs"><span><i data-ic="full"></i>Fullscreen</span><kbd>F</kbd></button>
+          <button class="mrow act" id="btnHelp"><span><i data-ic="help"></i>How to use</span><kbd>?</kbd></button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ MAIN ============ -->
+  <main id="stage">
+    <aside id="left" aria-label="Browse"></aside>
+
+    <section id="viewport">
+      <div id="gl"></div>
+      <div id="tags"></div>
+      <div id="tooltip" hidden></div>
+      <div id="banner" hidden></div>
+      <div id="toast" hidden></div>
+
+      <!-- camera presets (top-left of the 3D view) -->
+      <div id="viewbar" class="seg" aria-label="Camera">
+        <button data-view="overview">Overview</button>
+        <button data-view="top">Top</button>
+        <button data-view="front">USB end</button>
+        <button data-view="back">Antenna end</button>
+        <button data-view="bottom">Bottom</button>
+      </div>
+
+      <!-- mouse / camera tools (top-right of the 3D view) -->
+      <div id="viewtools" class="seg">
+        <button id="tbDrag" class="on" title="Drag parts with the mouse (D)"><i data-ic="move"></i></button>
+        <button id="tbSpin" title="Auto-rotate"><i data-ic="rotate"></i></button>
+        <button id="tbReset" title="Put everything back (R)"><i data-ic="home"></i></button>
+      </div>
+
+      <!-- dock : only on the Board tab -->
+      <div id="dock">
+        <label class="dgrp" title="Explode the PCB layers (E)"><i data-ic="layers"></i><span>Layers</span>
+          <input id="ex" type="range" min="0" max="100" value="0" aria-label="Explode layers"></label>
+        <div class="dgrp">
+          <button id="tbShield" class="tg" title="Lift the metal RF shield (S)"><i data-ic="shield"></i><span>Open shield</span></button>
+          <button id="tbLabels" class="tg" title="Show names on parts (L)"><i data-ic="tag"></i><span>Labels</span></button>
+        </div>
+        <div class="dgrp seg" title="Animated signal flows">
+          <button data-flow="power"><i data-ic="zap"></i>Power</button>
+          <button data-flow="usb"><i data-ic="plug"></i>USB</button>
+          <button data-flow="wifi"><i data-ic="wifi"></i>Wi-Fi</button>
+        </div>
+      </div>
+    </section>
+
+    <aside id="right" aria-label="Details"></aside>
+  </main>
+</div>
+
+<!-- help -->
+<div id="help" hidden>
+  <div class="sheet" role="dialog" aria-label="How to use">
+    <button class="btn icon x" id="helpClose" aria-label="Close"><i data-ic="close"></i></button>
+    <h2>How to use</h2>
+    <div class="cols">
+      <div>
+        <h3>Mouse</h3>
+        <ul>
+          <li><b>Drag</b> empty space or the PCB to rotate</li>
+          <li><b>Right-drag</b> to pan, <b>wheel</b> to zoom</li>
+          <li><b>Click</b> a part to read about it</li>
+          <li><b>Drag a part</b> to pull it off the board. <kbd>Shift</kbd> + drag lifts it higher</li>
+          <li><b>Double-click</b> a moved part to put it back, or any part to zoom in</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Keyboard</h3>
+        <ul class="keys">
+          <li><span><kbd>1</kbd> – <kbd>4</kbd></span>Switch tab</li>
+          <li><span><kbd>E</kbd></span>Explode layers</li>
+          <li><span><kbd>S</kbd></span>Open or close shield</li>
+          <li><span><kbd>L</kbd></span>Labels</li>
+          <li><span><kbd>D</kbd></span>Drag parts on or off</li>
+          <li><span><kbd>R</kbd></span>Reset parts and view</li>
+          <li><span><kbd>T</kbd></span>Guided tour, <kbd>←</kbd> <kbd>→</kbd> to move</li>
+          <li><span><kbd>H</kbd></span>Hide side panels</li>
+          <li><span><kbd>F</kbd></span>Fullscreen</li>
+          <li><span><kbd>+</kbd> <kbd>−</kbd></span>Text size</li>
+        </ul>
+      </div>
+    </div>
+    <p class="note">On the projector: press <kbd>H</kbd> and <kbd>F</kbd> for a clean full-screen view.</p>
+  </div>
+</div>
+
+<noscript><p style="padding:2rem;color:#fff">JavaScript is required.</p></noscript>
+
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script src="vendor/RoomEnvironment.js"></script>
+<script src="js/data.js"></script>
+<script src="js/board3d.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
