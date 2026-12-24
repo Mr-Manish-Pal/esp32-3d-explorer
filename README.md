@@ -27,6 +27,10 @@ Flash it, join your phone's hotspot, open the IP address the board prints, and a
 
 Take the board apart layer by layer. Click any component and learn what it does. Study the pinout, look inside the chip, and watch the real board respond live. It is built for **embedded systems and IoT workshops**, where one trainer needs to explain a board to a whole room on a projector.
 
+link  ;- https://esp32-info.vercel.app/
+
+
+
 <table>
 <tr>
 <td align="center" width="25%"><h3>📡</h3><b>Hosted on the ESP32</b><br><sub>No PC server, no cloud</sub></td>
@@ -162,4 +166,4 @@ Each pin also has a safety bar: **green** safe, **orange** use with care, **blue
 
 ```bash
 git clone https://github.com/Mr-Manish-Pal/esp32-3d-explorer.git
-cd esp32-3d-explorer
+cd esp32-3d-explorergit 
