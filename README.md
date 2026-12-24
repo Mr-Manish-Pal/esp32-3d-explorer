@@ -123,21 +123,9 @@ See power, USB and Wi-Fi paths animate across the board.
 
 <br>
 
-### Look inside the RF shield
-![Guided tour inside the RF shield](pics/shield.png)
-<sub>The guided tour opens the shield to reveal the ESP32 chip, 4 MB flash and 40 MHz crystal.</sub>
-
-<br>
-
 ### Pinout in clear sections
 ![Pinout sections](pics/pinout.png)
 <sub>Six sections, with the pins of the open section lit up on the 3D board.</sub>
-
-<br>
-
-### Warnings where they matter
-![Pin warning](pics/pin-warning.png)
-<sub>Strapping pins such as GPIO12 explain exactly what can go wrong at boot.</sub>
 
 <br>
 
