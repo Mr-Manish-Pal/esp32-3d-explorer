@@ -23,11 +23,13 @@
 
 ## 🚀 Overview
 
+[![Live Demo](https://img.shields.io/badge/🚀_Live_Demo-esp32--info.vercel.app-65081F?style=for-the-badge)](https://esp32-info.vercel.app/)
+
 Flash it, join your phone's hotspot, open the IP address the board prints, and a **complete 3D website of the ESP32 runs on the ESP32 itself**.
 
 Take the board apart layer by layer. Click any component and learn what it does. Study the pinout, look inside the chip, and watch the real board respond live. It is built for **embedded systems and IoT workshops**, where one trainer needs to explain a board to a whole room on a projector.
 
-link  ;- https://esp32-info.vercel.app/
+
 
 
 
