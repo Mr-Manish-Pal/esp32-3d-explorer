@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/banner.svg" alt="ESP32 3D Explorer" width="100%">
+<img src="pics/banner.svg" alt="ESP32 3D Explorer" width="100%">
 
 <br>
 
@@ -38,9 +38,15 @@ Take the board apart layer by layer. Click any component and learn what it does.
 
 <div align="center">
 
-![Board tab](docs/screenshots/board.png)
+![Board tab](pics/board.png)
 
 </div>
+
+### 📊 At a glance
+
+| 4 tabs | 29 parts explained | 30 pins documented | 6 pin sections | 12-step tour | 0 libraries |
+|:---:|:---:|:---:|:---:|:---:|:---:|
+| Board, Pinout, Architecture, Live | Each with specs and examples | With safety colours | Beginner to special | Guided | Core only |
 
 ## ✨ Features
 
@@ -111,14 +117,38 @@ See power, USB and Wi-Fi paths animate across the board.
 
 <div align="center">
 
-| 📍 Pinout | 🧠 Architecture |
-|:---:|:---:|
-| ![Pinout tab](docs/screenshots/pinout.png) | ![Architecture tab](docs/screenshots/architecture.png) |
+### Explore every part
+![Board tab](pics/board.png)
+<sub>Click any component to see what it does, its specs and a Hinglish explanation.</sub>
 
-| 📶 Live |
-|:---:|
-| ![Live tab](docs/screenshots/live.png) |
+<br>
 
+### Look inside the RF shield
+![Guided tour inside the RF shield](pics/shield.png)
+<sub>The guided tour opens the shield to reveal the ESP32 chip, 4 MB flash and 40 MHz crystal.</sub>
+
+<br>
+
+### Pinout in clear sections
+![Pinout sections](pics/pinout.png)
+<sub>Six sections, with the pins of the open section lit up on the 3D board.</sub>
+
+<br>
+
+### Warnings where they matter
+![Pin warning](pics/pin-warning.png)
+<sub>Strapping pins such as GPIO12 explain exactly what can go wrong at boot.</sub>
+
+<br>
+
+### See inside the chip
+![Architecture tab](pics/architecture.png)
+<sub>A 3D floorplan of the SoC: radio, CPU cores, memory, buses and peripherals.</sub>
+
+<br>
+
+### Talk to the real board
+![Live tab](pics/live.png)
 <sub>The Live tab screenshot uses a simulated <code>/api/status</code> response, so its numbers are not from a real board.</sub>
 
 </div>
@@ -272,6 +302,7 @@ esp32-3d-explorer/
 │  ├─ js/board3d.js      The 3D board, camera and interaction
 │  ├─ js/ui.js           Tabs, panels, tour and Live tab
 │  └─ vendor/            three.js r147 and IBM Plex fonts, offline
+├─ pics/                 README images
 └─ data/                 Generated gzip files (do not edit by hand)
 ```
 
