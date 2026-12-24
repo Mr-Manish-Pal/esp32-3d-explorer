@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 340" width="1280" height="340" role="img" aria-label="ESP32 3D Explorer">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b0f14"/><stop offset="1" stop-color="#1a222d"/></linearGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d487"/><stop offset="1" stop-color="#c9973a"/></linearGradient>
+<linearGradient id="txt" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e2b65c"/></linearGradient>
+<linearGradient id="chip" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9edf2"/><stop offset="1" stop-color="#aab3bf"/></linearGradient>
+<radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#4cc9d8" stop-opacity="0.35"/><stop offset="1" stop-color="#4cc9d8" stop-opacity="0"/></radialGradient>
+<pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#ffffff" stroke-opacity="0.04"/></pattern>
+</defs>
+<rect width="1280" height="340" fill="url(#bg)"/>
+<rect width="1280" height="340" fill="url(#grid)"/>
+<circle cx="1010" cy="170" r="260" fill="url(#glow)"/>
+<g fill="none" stroke="#4cc9d8" stroke-opacity="0.35"><circle cx="1010" cy="120" r="90"/><circle cx="1010" cy="120" r="130" stroke-opacity="0.2"/><circle cx="1010" cy="120" r="170" stroke-opacity="0.1"/></g>
+<g transform="translate(1010 190) skewX(-8)">
+<rect x="-110" y="-135" width="220" height="285" rx="14" fill="#11161d" stroke="#e2b65c" stroke-opacity="0.6" stroke-width="2"/>
+<g transform="translate(-100 -122) scale(1)"><g transform="translate(0 0)"><rect x="0" y="0" width="7" height="16" rx="1.5" fill="url(#gold)"/><rect x="14" y="0" width="7" height="16" rx="1.5" fill="url(#gold)"/><rect x="28" y="0" width="7" height="16" rx="1.5" fill="url(#gold)"/><rect x="42" y="0" width="7" height="16" rx="1.5" fill="url(#gold)"/><rect x="56" y="0" width="7" height="16" rx="1.5" fill="url(#gold)"/><rect x="70" y="0" width="7" height="16" rx="1.5" fill="url(#gold)"/><rect x="84" y="0" width="7" height="16" rx="1.5" fill="url(#gold)"/><rect x="98" y="0" width="7" height="16" rx="1.5" fill="url(#gold)"/><rect x="112" y="0" width="7" height="16" rx="1.5" fill="url(#gold)"/><rect x="126" y="0" width="7" height="16" rx="1.5" fill="url(#gold)"/><rect x="140" y="0" width="7" height="16" rx="1.5" fill="url(#gold)"/><rect x="154" y="0" width="7" height="16" rx="1.5" fill="url(#gold)"/><rect x="168" y="0" width="7" height="16" rx="1.5" fill="url(#gold)"/><rect x="182" y="0" width="7" height="16" rx="1.5" fill="url(#gold)"/><rect x="196" y="0" width="7" height="16" rx="1.5" fill="url(#gold)"/></g></g>
+<g transform="translate(-100 105)"><rect x="0" y="0" width="7" height="16" rx="1.5" fill="url(#gold)"/><rect x="14" y="0" width="7" height="16" rx="1.5" fill="url(#gold)"/><rect x="28" y="0" width="7" height="16" rx="1.5" fill="url(#gold)"/><rect x="42" y="0" width="7" height="16" rx="1.5" fill="url(#gold)"/><rect x="56" y="0" width="7" height="16" rx="1.5" fill="url(#gold)"/><rect x="70" y="0" width="7" height="16" rx="1.5" fill="url(#gold)"/><rect x="84" y="0" width="7" height="16" rx="1.5" fill="url(#gold)"/><rect x="98" y="0" width="7" height="16" rx="1.5" fill="url(#gold)"/><rect x="112" y="0" width="7" height="16" rx="1.5" fill="url(#gold)"/><rect x="126" y="0" width="7" height="16" rx="1.5" fill="url(#gold)"/><rect x="140" y="0" width="7" height="16" rx="1.5" fill="url(#gold)"/><rect x="154" y="0" width="7" height="16" rx="1.5" fill="url(#gold)"/><rect x="168" y="0" width="7" height="16" rx="1.5" fill="url(#gold)"/><rect x="182" y="0" width="7" height="16" rx="1.5" fill="url(#gold)"/><rect x="196" y="0" width="7" height="16" rx="1.5" fill="url(#gold)"/></g>
+<rect x="-70" y="-110" width="140" height="110" rx="6" fill="url(#chip)"/>
+<rect x="-60" y="-104" width="120" height="14" fill="none" stroke="#6b7685" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="0" y="-45" text-anchor="middle" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="14" font-weight="700" fill="#2b3340">ESP-WROOM-32</text>
+<text x="0" y="-27" text-anchor="middle" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="9" fill="#4a5565">2.4 GHz  Wi-Fi + BT/BLE</text>
+<rect x="-30" y="25" width="60" height="42" rx="5" fill="#4cc9d8" fill-opacity="0.85"/>
+<rect x="-80" y="85" width="34" height="30" rx="5" fill="#9aa3b0"/><circle cx="-63" cy="100" r="9" fill="#6b7685"/>
+<rect x="46" y="85" width="34" height="30" rx="5" fill="#9aa3b0"/><circle cx="63" cy="100" r="9" fill="#6b7685"/>
+<rect x="-24" y="118" width="48" height="26" rx="4" fill="#cfd5dd"/>
+</g>
+<g font-family="Segoe UI,Helvetica,Arial,sans-serif">
+<text x="80" y="140" font-size="64" font-weight="800" fill="url(#txt)">ESP32 3D Explorer</text>
+<text x="82" y="188" font-size="26" fill="#b5bdca">The ESP32 DevKit V1 in interactive 3D, hosted by the board itself.</text>
+<g font-size="17" font-weight="600">
+<rect x="82" y="224" width="150" height="38" rx="19" fill="#e2b65c" fill-opacity="0.14" stroke="#e2b65c" stroke-opacity="0.6"/><text x="157" y="249" text-anchor="middle" fill="#f3d487">100% offline</text>
+<rect x="246" y="224" width="170" height="38" rx="19" fill="#4cc9d8" fill-opacity="0.12" stroke="#4cc9d8" stroke-opacity="0.6"/><text x="331" y="249" text-anchor="middle" fill="#8fe3ee">Zero libraries</text>
+<rect x="430" y="224" width="190" height="38" rx="19" fill="#5fd38d" fill-opacity="0.12" stroke="#5fd38d" stroke-opacity="0.6"/><text x="525" y="249" text-anchor="middle" fill="#9be8bb">Live from hardware</text>
+</g></g>
+</svg>
