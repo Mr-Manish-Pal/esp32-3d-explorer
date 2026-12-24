@@ -11,8 +11,8 @@
  *    (iPhone: switch ON "Maximize Compatibility").
  *  - Your laptop/projector PC must be on the SAME hotspot/network.
  * ---------------------------------------------------------------------- */
-#define WIFI_SSID              "YOUR_HOTSPOT_NAME"
-#define WIFI_PASS              "YOUR_HOTSPOT_PASSWORD"
+#define WIFI_SSID              "Manish"
+#define WIFI_PASS              "44444444"
 #define WIFI_CONNECT_TIMEOUT_MS 15000   // give up after 15 s and start own AP
 
 /* ----------------------------------------------------------------------
