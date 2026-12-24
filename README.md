@@ -1,170 +1,403 @@
-# ESP32 3D Explorer  (ESP32 DevKit V1, PlatformIO, VS Code)
+<div align="center">
 
-ESP32 khud web server banta hai aur ek **poora 3D ESP32 DevKit V1 board** dikhata hai:
-har chhota component, layers, RF shield ke andar ka chip, SoC ka architecture,
-drag-and-drop, guided tour aur ek **Live tab** jo asli ESP32 se baat karta hai.
-Website offline chalti hai (internet nahi chahiye). three.js aur fonts (IBM Plex) bhi ESP32 ke flash me hi hain.
+# ESP32 3D Explorer
 
-**Is version (v2) me kya naya hai:** saaf, premium look. Upar 4 tab (Board / Pinout / Architecture / Live),
-neeche ek chhota **dock** (layers, shield, labels, flow), pins **6 alag sections** me, aur tour ab
-**left panel** me chalta hai taaki 3D board par kuch na dhake.
+**An interactive 3D model of the ESP32 DevKit V1, served by the ESP32 itself.**
+
+Explore every component, the pinout and the chip architecture in 3D, and watch the real board respond live.
+
+![Platform](https://img.shields.io/badge/platform-ESP32-e7352c?style=for-the-badge)
+![Framework](https://img.shields.io/badge/framework-Arduino-00979d?style=for-the-badge)
+![Build](https://img.shields.io/badge/build-PlatformIO-f5822a?style=for-the-badge)
+
+![three.js](https://img.shields.io/badge/3D-three.js%20r147-049ef4?style=flat-square)
+![Offline](https://img.shields.io/badge/works-100%25%20offline-5fd38d?style=flat-square)
+![Libraries](https://img.shields.io/badge/external%20libraries-0-e2b65c?style=flat-square)
+![Size](https://img.shields.io/badge/website-~310%20KB%20gzip-6db4ff?style=flat-square)
+
+![Board tab](docs/screenshots/board.png)
+
+[Features](#features) · [Quick start](#quick-start) · [Architecture](#architecture) · [API](#api-reference) · [Customising](#customising) · [FAQ](#faq) · [Roadmap](#roadmap)
+
+</div>
 
 ---
 
-## 1. Folder structure
+## Overview
+
+ESP32 3D Explorer turns the ESP32 DevKit V1 into its own teaching aid. The board joins your phone's Wi-Fi hotspot, prints its IP address, and serves a complete 3D website from its flash memory. Open the address on a laptop or projector and you can take the board apart, click every part, study the pinout and look inside the chip.
+
+It was built for **embedded systems and IoT workshops**, where one trainer needs to explain a board to a room of students.
+
+**Why it is different**
+
+- The website runs **on the ESP32**, not on a PC or a cloud server.
+- It needs **no internet**. three.js and the fonts are bundled in flash.
+- It needs **no extra libraries**, only what ships with the Arduino-ESP32 core.
+- It is **live**: the 3D board mirrors the real BOOT button and LED.
+
+## Features
+
+| Area | What you get |
+|---|---|
+| **3D board** | ESP-WROOM-32, CP2102 USB bridge, AMS1117 regulator, buttons, LEDs, passives and all 30 header pins, modelled to scale in millimetres |
+| **Parts** | Click for function, specs, how it works, a Hinglish explanation and a question to ask the class |
+| **Interaction** | Drag parts off the board, double-click to return them, orbit, zoom and jump to preset views |
+| **Layers** | A slider peels the board into PCB layers. The RF shield opens to show the chip, flash and crystal |
+| **Pinout** | 6 sections, a safety colour bar on every pin, warnings for strapping and input-only pins, and a board-layout view |
+| **Architecture** | A 3D floorplan of the SoC: radio, CPU cores, memory, buses, peripherals and security |
+| **Live tab** | LED switch, BOOT button mirrored in 3D, heap, flash and filesystem use, RSSI, chip temperature and a GPIO34 voltage graph |
+| **Guided tour** | 12 steps in the left panel that move the camera and switch tabs for you |
+| **Presenter mode** | Hide panels, fullscreen and adjustable text size for projectors |
+| **Flow animations** | Power, USB and Wi-Fi paths animated on the board |
+
+### Screenshots
+
+| Pinout | Architecture |
+|---|---|
+| ![Pinout tab](docs/screenshots/pinout.png) | ![Architecture tab](docs/screenshots/architecture.png) |
+
+![Live tab](docs/screenshots/live.png)
+
+*The Live tab screenshot uses a simulated `/api/status` response, so its numbers are not from a real board.*
+
+### Pinout sections
+
+| Section | Pins | What it covers |
+|---|---|---|
+| Beginner-safe | 14 | Free GPIOs with no boot, flash or USB role |
+| Power and reset | 5 | 3V3, VIN (5V), GND and EN |
+| Analog | 15 | ADC1, ADC2 and DAC |
+| Touch sensing | 9 | Capacitive touch pins |
+| Communication | 14 | I²C, SPI and UART buses |
+| Special behaviour | 16 | Strapping, input-only and RTC pins |
+
+A pin can appear in more than one section. Each pin also carries a safety colour: green is safe, orange needs care, blue is input-only, red should be avoided, grey is power.
+
+## Quick start
+
+### Requirements
+
+- ESP32 DevKit V1 (30-pin, ESP-WROOM-32) and a USB data cable
+- [VS Code](https://code.visualstudio.com/) with the [PlatformIO](https://platformio.org/) extension
+- A **2.4 GHz** Wi-Fi network or phone hotspot (the ESP32 does not support 5 GHz)
+- A browser with WebGL: Chrome, Edge or Firefox
+
+### Steps
+
+1. **Clone** the repository and open the folder in VS Code.
+
+   ```bash
+   git clone https://github.com/Mr-Manish-Pal/esp32-3d-explorer.git
+   cd esp32-3d-explorer
+   ```
+
+2. **Configure Wi-Fi** in `include/config.h`.
+
+   ```c
+   #define WIFI_SSID "YourHotspotName"
+   #define WIFI_PASS "YourPassword"
+   ```
+
+   On Android, set the hotspot band to 2.4 GHz. On iPhone, turn on **Maximize Compatibility**.
+
+3. **Connect** the ESP32 over USB.
+
+4. **Upload both parts**, in this order:
+
+   | Step | PlatformIO task | Terminal |
+   |---|---|---|
+   | 1. Firmware | General → Upload | `pio run -t upload` |
+   | 2. Website | Platform → Upload Filesystem Image | `pio run -t uploadfs` |
+
+5. **Read the address** in the Serial Monitor (115200 baud):
+
+   ```
+   ESP32 IP ADDRESS :  http://192.168.x.x
+   ya naam se       :  http://esp32lab.local
+   ```
+
+6. **Open it.** Connect your laptop to the same hotspot and visit that address.
+
+> [!TIP]
+> After the first upload, edits in `web/` need only **Upload Filesystem Image**. Edits in `src/main.cpp` or `include/config.h` need only **Upload**.
+
+### Fallback access point
+
+If the ESP32 cannot join the hotspot within 15 seconds, it creates its own network.
+
+| Setting | Value |
+|---|---|
+| Network | `ESP32-3D-Lab` |
+| Password | `12345678` |
+| Address | `http://192.168.4.1` |
+
+## Using it in a workshop
+
+| Task | How |
+|---|---|
+| Clean projector view | View menu → Hide panels and Fullscreen (`H`, `F`) |
+| Bigger text | View menu → A+ (`+`) |
+| Guided tour | **Start tour** (`T`) |
+| Open the layers | Layers slider in the dock (`E`) |
+| Open the RF shield | **Open shield** in the dock (`S`) |
+| Move parts | Turn on **Drag**, top right of the 3D view (`D`) |
+| Camera angle | View bar: Overview, Top, USB end, Antenna end, Bottom |
+| Reset everything | **Reset** button (`R`) |
+
+**All shortcuts:** `1` `2` `3` `4` tabs · `E` layers · `S` shield · `L` labels · `D` drag · `R` reset · `T` tour · `H` panels · `F` fullscreen · `+` `-` text size · `?` help
+
+> [!NOTE]
+> Open the page from **one browser tab**. The ESP32 `WebServer` serves one client at a time, so many laptops loading it together will be slow.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph PC["Laptop / projector"]
+        B["Browser<br/>three.js + UI"]
+    end
+    subgraph ESP["ESP32 DevKit V1"]
+        S["WebServer"]
+        FS[("LittleFS<br/>gzip website")]
+        API["/api/status<br/>/api/led"]
+        HW["GPIO · ADC · LED · BOOT"]
+        S --> FS
+        S --> API
+        API --> HW
+    end
+    H(("Phone hotspot"))
+    B <-->|HTTP| H
+    H <-->|Wi-Fi 2.4 GHz| S
+```
+
+**Build pipeline**
+
+```mermaid
+flowchart LR
+    W["web/<br/>HTML · CSS · JS · fonts"] -->|extra_script.py<br/>gzip| D["data/*.gz"]
+    D -->|Upload Filesystem Image| L[("LittleFS<br/>on ESP32")]
+    M["src/main.cpp"] -->|Upload| F[("Firmware")]
+```
+
+**Design notes**
+
+- `serveStatic` serves `<file>.gz` with `Content-Encoding: gzip`, so the browser unzips and the ESP32 never does.
+- The 3D board is **procedural**. It is built from code in millimetres, with no model file to download.
+- The Live tab polls `/api/status` about once per second. If the API is unreachable, it falls back to a clearly labelled demo mode.
+- Versions are pinned: `espressif32@6.9.0`, three.js r147.
+
+### Project structure
 
 ```
 esp32-3d-explorer/
-├─ platformio.ini        <- board + upload settings
-├─ extra_script.py       <- web/ ko gzip karke data/ me daalta hai (automatic)
+├─ platformio.ini        Board and upload settings
+├─ extra_script.py       Gzips web/ into data/ before the filesystem upload
 ├─ include/
-│  └─ config.h           <- *** Wi-Fi naam/password YAHAN badlo ***
+│  └─ config.h           Wi-Fi, LED and ADC pins, hostname, cache header
 ├─ src/
-│  └─ main.cpp           <- ESP32 web server (poora commented)
-├─ web/                  <- website ka source  (EDIT YAHAN KARO)
+│  └─ main.cpp           Web server, API and Wi-Fi handling
+├─ web/                  Website source (edit here)
 │  ├─ index.html
-│  ├─ css/style.css
-│  ├─ js/data.js         <- saari text info: parts, pins, SoC, tour  (sabse easy badalna)
-│  ├─ js/board3d.js      <- 3D board banane ka code (three.js)
-│  ├─ js/ui.js           <- tabs, panels, tour, Live tab
-│  └─ vendor/            <- three.js (offline copy, r147)
-│     └─ fonts/          <- IBM Plex Sans + Mono (woff2, offline, OFL licence saath me)
-└─ data/                 <- AUTO-GENERATED gzip files (haath se mat badlo)
+│  ├─ css/style.css      Design tokens, layout and components
+│  ├─ js/data.js         All content: parts, pins, SoC blocks and tour
+│  ├─ js/board3d.js      The 3D board, camera and interaction
+│  ├─ js/ui.js           Tabs, panels, tour and Live tab
+│  └─ vendor/            three.js r147 and IBM Plex fonts, bundled offline
+└─ data/                 Generated gzip files (do not edit by hand)
 ```
 
-**Libraries:** koi external library nahi (`lib_deps` khali hai). `WiFi`, `WebServer`,
-`LittleFS`, `ESPmDNS`: sab Arduino-ESP32 core ke andar aate hain, PlatformIO khud download kar lega.
+## API reference
 
----
+Both endpoints use `GET` and respond with JSON and `Cache-Control: no-store`.
 
-## 2. Upload kaise karna hai (VS Code + PlatformIO)
+### `GET /api/status`
 
-1. VS Code me **File → Open Folder →** `esp32-3d-explorer` (PlatformIO extension installed ho).
-2. `include/config.h` kholo aur apna **phone hotspot** likho:
-   ```c
-   #define WIFI_SSID "TumharaHotspotNaam"
-   #define WIFI_PASS "TumharaPassword"
-   ```
-   * ESP32 sirf **2.4 GHz** Wi-Fi chalata hai. Android hotspot me band "2.4 GHz" rakho;
-     iPhone me **Maximize Compatibility** ON karo.
-   * Laptop/projector PC ko **usi hotspot** se connect karo.
-3. ESP32 ko USB se lagao.
-4. **Dono upload zaroori hain (order me):**
-   1. PlatformIO sidebar → **PROJECT TASKS → esp32doit-devkit-v1 → General → Upload**
-      (ye `main.cpp` firmware flash karta hai)
-   2. PlatformIO sidebar → **Platform → Upload Filesystem Image**
-      (ye website files flash karta hai)
+Returns the live state of the board.
 
-   Terminal se: `pio run -t upload` phir `pio run -t uploadfs`
-5. **Serial Monitor** kholo (PlatformIO → Monitor, 115200). Ye dikhega:
-   ```
-   ==============================================
-    ESP32 IP ADDRESS :  http://192.168.x.x
-    ya naam se       :  http://esp32lab.local
-   ==============================================
-   ```
-6. Laptop ke browser (Chrome / Edge) me wo **IP kholo** — 3D website khul jayegi.
+```json
+{
+  "chip": "ESP32-D0WD-V3",
+  "rev": 301,
+  "cores": 2,
+  "cpuMHz": 240,
+  "sdk": "v4.4.7",
+  "heapTotal": 347000,
+  "heapFree": 225000,
+  "heapMinFree": 200000,
+  "psram": 0,
+  "flashSize": 4194304,
+  "flashMHz": 40,
+  "sketchSize": 880000,
+  "fsTotal": 1376000,
+  "fsUsed": 200000,
+  "tempC": 46.7,
+  "adc": 675,
+  "boot": 0,
+  "led": 0,
+  "mode": "STA",
+  "ssid": "YourHotspotName",
+  "ip": "192.168.43.120",
+  "mac": "24:6F:28:AA:BB:CC",
+  "rssi": -58,
+  "uptimeS": 444
+}
+```
 
-> Website me kuch badla (`web/` folder)? Sirf **Upload Filesystem Image** dobara chalao.
-> C++ me kuch badla (`main.cpp`, `config.h`)? Sirf **Upload** dobara chalao.
+*Values above are illustrative.*
 
-### Plan B — hotspot na mile to
-Agar ESP32 15 second me hotspot se connect nahi hua, wo **apna Wi-Fi** bana leta hai:
-
-* Wi-Fi name: `ESP32-3D-Lab`   password: `12345678`
-* Laptop ko isse connect karo → browser me `http://192.168.4.1`
-* (Is mode me onboard blue LED 1 second ke gap se blink karti hai.)
-
----
-
-## 3. Workshop me use kaise karein
-
-| Kaam | Kaise |
+| Field | Meaning |
 |---|---|
-| Clean projector view | top bar ka **View** menu → *Hide panels* + *Fullscreen*  (ya keys `H` aur `F`) |
-| Text bada karo | View menu ke **A− / A+**  (ya `+` / `-`) |
-| Guided tour (12 steps) | **Start tour** (ya `T`). Tour left panel me chalta hai; `←` `→` se aage-peeche, `Esc` se band |
-| Camera angle | 3D ke upar-left me **view bar**: Overview, Top, USB end, Antenna end, Bottom |
-| Layers kholna | dock ka **Layers** slider ya `E`; kisi layer par click |
-| RF shield kholna | dock ka **Open shield** ya `S` (ya shield par click). Andar chip, flash, crystal |
-| Part drag karna | 3D ke upar-right me **Drag** ON rakho, part pakdo aur kheencho (Shift = upar uthao) |
-| Part wapas rakhna | us par **double-click**; sab ek saath **Reset** ya `R` |
-| Part ka detail | click karo. Right panel ke tabs: **About**, **Specs**, **How it works**, **Teach** |
-| Power / USB / Wi-Fi ka flow | dock ke **Flow** buttons |
-| Pin chhaantna | **Pinout** tab (`2`), neeche padho |
-| Chip ke andar | **Architecture** tab (`3`) me kisi block par click |
-| Live ESP32 | **Live** tab (`4`): LED switch, BOOT button dabao to 3D me dikhega, heap, RSSI, temp, ADC |
+| `heapFree`, `heapMinFree` | Free heap now, and the lowest free heap since boot (bytes) |
+| `adc` | 12-bit reading of the ADC pin, 0 to 4095 (GPIO34 by default) |
+| `boot` | `1` while the BOOT button is pressed |
+| `led` | `1` when the onboard LED is on |
+| `mode` | `STA` when joined to your Wi-Fi, `AP` in fallback mode |
+| `rssi` | Wi-Fi signal in dBm (`0` in `AP` mode) |
+| `tempC` | Internal temperature sensor, approximate (about ±5 °C) |
 
-### Pinout tab (pins ka structure)
-Left panel me upar do option: **By function** aur **By position**.
+### `GET /api/led`
 
-* **By function** me pins 6 sections me hain (ek time par ek section khulta hai, 3D board par uske pins chamakte hain
-  aur right panel me us section ki puri explanation aati hai):
-  1. **Beginner-safe**: jo pins bina soche use kar sakte ho
-  2. **Power and reset**: 3V3, 5V (VIN), GND, EN
-  3. **Analog**: ADC1, ADC2, DAC
-  4. **Touch sensing**: 9 capacitive touch pins
-  5. **Communication**: I²C, SPI, UART
-  6. **Special behaviour**: strapping, input-only, RTC pins
-* **By position** me board jaisa hi left / right pin layout (15 + 15) dikhta hai.
-* Har pin ke tile par **rang ki patti** safety batati hai: hara = safe, narangi = dhyan se (boot pin), neela = sirf input,
-  laal = avoid (USB serial se shared), grey = power. Pin par click karo to right panel me uska poora page khulta hai
-  (kaam, capabilities, aur "Heads up" warning agar koi ho, jaise GPIO12 boot ke time).
-
-Keyboard shortcuts: `1` `2` `3` `4` tabs, `E` layers, `S` shield, `L` labels, `D` drag, `R` reset,
-`T` tour, `H` panels, `F` fullscreen, `+` `-` text size, `?` help.
-
-Tips:
-* **Ek hi browser tab** se kholo. ESP32 ka `WebServer` ek time par ek hi client handle karta hai —
-  10 laptops ek saath khologe to slow hoga.
-* Page pehli baar ~310 KB download karta hai (gzip, fonts mila kar). Baad me browser cache se tez khulta hai.
-* Live tab ke liye **GPIO34** par potentiometer ka beech wala pin lagao to ADC gauge hilega.
-* Agar website ko PC par file se / kisi aur server se kholo to Live tab apne aap **DEMO mode**
-  (nakli data, banner ke saath) me chala jata hai — asli data sirf ESP32 se aata hai.
-
----
-
-## 4. Kuch badalna ho to (easy guide)
-
-| Kya badalna hai | Kahan |
+| Query | Effect |
 |---|---|
-| Hotspot naam / password, LED / ADC pin, hostname, port | `include/config.h` |
-| Kisi part / pin / SoC block ka text, specs, Hinglish analogy, tour steps | `web/js/data.js` |
-| 3D part ka size, rang, position | `web/js/board3d.js` (sections numbered 1–9, har part ka function alag) |
-| Pins ke sections (kaun pin kis section me, section ka text) | `web/js/data.js` → `D.pinSections` (har section me `rows`, `match`, `info`). Rang / safety ka naam: `D.usage` |
-| Naya tab, button, panel, shortcut | `web/js/ui.js` + `web/index.html` |
-| Colours / fonts / layout | `web/css/style.css` (sabse upar CSS variables: gold `--gold`, background `--ink` / `--bench` ...) |
-| Icons | `web/js/ui.js` → `ICONS` list; HTML me `<i data-ic="naam"></i>` |
-| Naya API (jaise relay ON/OFF) | `main.cpp` → `setupRoutes()` + ek handler function |
-| Live tab me naya reading | `main.cpp` → `handleStatus()` me ek line + `ui.js` → `Live.apply()` |
+| `?state=1` or `?state=on` | LED on |
+| `?state=0` or `?state=off` | LED off |
+| `?state=toggle` | Flip the LED |
 
-Har file ke upar aur har section ke andar comments me likha hai ki kya kahan hai.
+Response: `{"led":1}`
 
----
+```bash
+curl "http://esp32lab.local/api/led?state=toggle"
+```
 
-## 5. Agar kuch na chale (troubleshooting)
+## Customising
 
-| Problem | Hal |
+| To change | Edit |
 |---|---|
-| Browser me "ESP32 chal raha hai ✓ … website files flash me nahi mili" | **Upload Filesystem Image** chalao (step 4.2) |
-| Upload me `Connecting........_____` | **BOOT** dabaye rakho; "Connecting" dikhte hi chhod do. Phir bhi na ho to EN ke saath 10 µF capacitor (EN ↔ GND) lagao ya doosri USB cable (data wali) try karo |
-| Serial monitor khali / kachra | baud **115200** rakho; EN (reset) button dabao |
-| Hotspot se connect nahi hota | SSID/password check karo, hotspot **2.4 GHz** karo, phone ko ESP ke paas rakho — 15 s baad Plan B (AP) apne aap chalega |
-| `esp32lab.local` nahi khulta | IP se kholo (Android/purane Windows par mDNS nahi hota) |
-| 3D board dikhta hi nahi | browser me WebGL chahiye (Chrome / Edge / Firefox). `chrome://gpu` me check karo; hardware acceleration ON karo |
-| Page purana dikh raha hai (v1 ke baad v2 flash kiya) | `Ctrl+F5`. Development ke time `STATIC_CACHE_HEADER` ko `"no-cache"` kar do (config.h) |
-| Flash full / `fs` error | `data/` ~310 KB hai, partition ~1.4 MB — kuch aur badi file (image/video) daalne par hi bharega |
+| Wi-Fi, LED pin, ADC pin, hostname, port | `include/config.h` |
+| Text for any part, pin, SoC block or tour step | `web/js/data.js` |
+| Which pin belongs to which section | `web/js/data.js`, `D.pinSections` |
+| Pin safety labels and colours | `web/js/data.js`, `D.usage` |
+| Shape, colour or position of a 3D part | `web/js/board3d.js` |
+| New tab, button or shortcut | `web/js/ui.js` and `web/index.html` |
+| Icons | `ICONS` list in `web/js/ui.js`, used as `<i data-ic="name"></i>` |
+| Colours and fonts | CSS variables at the top of `web/css/style.css` |
+| New API endpoint, for example a relay | `setupRoutes()` in `src/main.cpp`, plus a handler |
+| A new Live reading | One line in `handleStatus()`, then `Live.apply()` in `ui.js` |
+
+The code is commented throughout, with Hinglish comments in the C++ and JavaScript.
+
+### Tech stack
+
+| Layer | Technology |
+|---|---|
+| Firmware | C++ on Arduino-ESP32 (core 2.0.x), `espressif32@6.9.0` |
+| Server | `WebServer`, `LittleFS`, `ESPmDNS` |
+| 3D | three.js r147 (OrbitControls, RoomEnvironment) |
+| UI | Plain HTML, CSS and JavaScript, no framework or build step |
+| Fonts | IBM Plex Sans and Mono, self-hosted |
+
+## Troubleshooting
+
+<details>
+<summary><b>The browser says the ESP32 is running but the website files are missing</b></summary>
+
+Run **Upload Filesystem Image**. The firmware and the website are uploaded separately.
+</details>
+
+<details>
+<summary><b>Upload stops at <code>Connecting........</code></b></summary>
+
+Hold the **BOOT** button until the upload starts. If it still fails, try a different USB data cable (some cables only charge) or add a 10 µF capacitor between EN and GND.
+</details>
+
+<details>
+<summary><b>The Serial Monitor is empty or shows garbage</b></summary>
+
+Set the baud rate to 115200 and press the EN (reset) button.
+</details>
+
+<details>
+<summary><b>The ESP32 cannot join the hotspot</b></summary>
+
+Check the name and password, and make sure the hotspot is 2.4 GHz. Keep the phone close to the board. After 15 seconds the board starts its own network, `ESP32-3D-Lab`.
+</details>
+
+<details>
+<summary><b><code>esp32lab.local</code> does not open</b></summary>
+
+Use the IP address instead. mDNS is not available on some Android and older Windows systems.
+</details>
+
+<details>
+<summary><b>The 3D board is blank</b></summary>
+
+The browser needs WebGL. Check `chrome://gpu` and turn on hardware acceleration.
+</details>
+
+<details>
+<summary><b>The page looks old after an update</b></summary>
+
+Hard refresh with `Ctrl+F5`. While developing, set `STATIC_CACHE_HEADER` to `"no-cache"` in `config.h`.
+</details>
+
+## FAQ
+
+**Does it need internet?**
+No. Everything is served from the ESP32's flash.
+
+**Can many students open it at once?**
+It works, but the ESP32 serves one client at a time, so loading is slow with many. Present from one screen, or let students open it one after another. After the first load, the browser caches the files.
+
+**Why does the Live tab say "demo"?**
+You opened the files from a PC or another server. Real readings only come from the ESP32.
+
+**Does it work on other ESP32 boards?**
+The website will, but the 3D model matches the DevKit V1. Pin numbers, LED pin and ADC pin may need changes in `config.h`.
+
+**Can I add my own parts or text?**
+Yes. Text lives in `web/js/data.js`, and the 3D parts in `web/js/board3d.js`.
+
+## Accuracy notes
+
+- The board is drawn by code, not loaded from a 3D file. Part shapes, positions and pin order follow the real DevKit V1, but the **copper trace routing is illustrative**. Clone boards can differ, for example by using a CH340 instead of a CP2102.
+- The architecture tab is a schematic floorplan. It shows what the chip contains, not the real silicon layout.
+- Specs follow the ESP32 datasheet: dual-core Xtensa LX6 at up to 240 MHz, 520 KB SRAM, 448 KB ROM, 4 MB flash, Wi-Fi 802.11 b/g/n, Bluetooth v4.2 BR/EDR and BLE.
+- The internal temperature sensor is approximate and meant for demos only.
+- ADC2 pins stop working while Wi-Fi is on, so the Live tab reads GPIO34 (ADC1).
+- GPIO 34, 35, 36 and 39 are input-only. GPIO 6 to 11 connect to the flash chip and must not be used.
+
+## Roadmap
+
+- [ ] Quiz mode for classroom questions
+- [ ] Relay and sensor demo pages on the Live tab
+- [ ] More boards, such as ESP32-S3 and ESP32-C3
+- [ ] Hindi interface option
+- [ ] Downloadable pinout cheat sheet
+
+Ideas and requests are welcome. Open an issue.
+
+## Contributing
+
+1. Fork the repository.
+2. Create a branch: `git checkout -b feature/your-idea`
+3. Make your change. For website changes, open `web/index.html` through a local server and check the browser console for errors.
+4. Commit and push, then open a pull request that explains what changed and why.
+
+When you report a bug, include your browser, the Serial Monitor output and a screenshot.
+
+## Credits and licences
+
+- [three.js](https://threejs.org/) r147 (MIT licence), including OrbitControls and RoomEnvironment
+- [IBM Plex](https://github.com/IBM/plex) Sans and Mono (SIL Open Font License 1.1). The licence text is in `web/vendor/fonts/`.
+- Built with [PlatformIO](https://platformio.org/) and the [Arduino-ESP32](https://github.com/espressif/arduino-esp32) core
 
 ---
 
-## 6. Ye jaanna zaroori hai (sach-sach)
+<div align="center">
 
-* 3D board **procedural** hai (code se bana, koi 3D model file nahi). Part ki shape, jagah aur pin
-  order asli DevKit V1 jaisa rakha gaya hai, lekin **copper traces ka routing illustrative** hai
-  (asli PCB ke exact traces nahi). Alag-alag clone boards me parts ka layout / naam thoda alag ho sakta hai
-  (jaise USB bridge CP2102 ya CH340).
-* Specs (240 MHz dual-core Xtensa LX6, 520 KB SRAM, 448 KB ROM, 4 MB flash, 34 GPIO, Wi-Fi b/g/n,
-  BT v4.2 BR/EDR + BLE) ESP32 datasheet ke hisaab se hain.
-* Internal temperature sensor approx hota hai (±5 °C) — sirf demo ke liye.
-* ADC2 pins Wi-Fi on hone par kaam nahi karte — isliye demo ADC GPIO34 (ADC1) par hai.
-* GPIO 34, 35, 36, 39 **input-only** hain; GPIO 6–11 flash se jude hain — kabhi use mat karo.
+Made by [Manish](https://github.com/Mr-Manish-Pal) for embedded systems and IoT workshops.
+
+If this helped your class, consider giving the repository a star.
+
+</div>
